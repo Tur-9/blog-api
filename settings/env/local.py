@@ -1,4 +1,5 @@
 """Local development settings: DEBUG on, SQLite."""
+
 from settings import conf
 from settings.base import *
 

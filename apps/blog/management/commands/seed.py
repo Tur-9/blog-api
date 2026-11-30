@@ -12,8 +12,9 @@ from django.db import transaction
 from django.utils import timezone
 from django.utils.text import slugify
 
-from apps.blog.models import POST_TITLE_MAX_LENGTH, Category, Comment, Post, Tag
+from apps.blog.models import Category, Comment, Post, Tag
 from apps.blog.seed_data import CATEGORY_NAMES, SEED_EMAIL_DOMAIN, TAG_NAMES
+from apps.blog.utils import unique_slug
 
 User = get_user_model()
 
@@ -35,8 +36,6 @@ MAX_TAGS_PER_POST = 5
 TITLE_WORDS_COUNT = 6
 MIN_PARAGRAPHS = 3
 MAX_PARAGRAPHS = 6
-DEFAULT_SLUG = "post"
-SLUG_SUFFIX_RESERVE = 10  # room kept in the slug for "-123" style suffixes
 
 # Dates: posts are spread over the last year
 POST_HISTORY_DAYS = 365
@@ -238,7 +237,7 @@ class Command(BaseCommand):
                 Post(
                     author_id=random.choice(author_ids),
                     title=title,
-                    slug=self._unique_slug(title, used_slugs),
+                    slug=unique_slug(title, used_slugs),
                     body="".join(f"<p>{paragraph}</p>" for paragraph in paragraphs),
                     category=random.choice(categories) if has_category else None,
                     status=status,
@@ -310,18 +309,6 @@ class Command(BaseCommand):
             email = f"{local_part}{number}@{SEED_EMAIL_DOMAIN}"
         used_emails.add(email)
         return email
-
-    @staticmethod
-    def _unique_slug(title: str, used_slugs: set[str]) -> str:
-        """Slugify the title; add ``-2``, ``-3``... if the slug is already taken."""
-        base = slugify(title)[: POST_TITLE_MAX_LENGTH - SLUG_SUFFIX_RESERVE] or DEFAULT_SLUG
-        slug = base
-        number = 1
-        while slug in used_slugs:
-            number += 1
-            slug = f"{base}-{number}"
-        used_slugs.add(slug)
-        return slug
 
     @staticmethod
     def _random_moment_between(start: datetime, end: datetime) -> datetime:

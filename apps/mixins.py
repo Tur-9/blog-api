@@ -7,7 +7,7 @@ from rest_framework.serializers import BaseSerializer
 
 class ValidationMixin:
     """Check the data or answer 400, written once."""
-    
+
     def get_valid_serializer(
         self, serializer_class: type[BaseSerializer], *args: Any, **kwargs: Any
     ) -> BaseSerializer:

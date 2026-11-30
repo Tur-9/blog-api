@@ -3,6 +3,7 @@
 All variables are prefixed with ``BLOG_`` so they don't clash with other projects.
 This module must not import Django: ``manage.py`` uses it to pick the settings module.
 """
+
 from pathlib import Path
 
 from decouple import Config, Csv, RepositoryEmpty, RepositoryEnv

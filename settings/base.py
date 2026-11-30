@@ -1,10 +1,11 @@
 """Settings shared by all environments. Environment-specific values live in ``settings/env/``."""
+
+from datetime import timedelta
 from pathlib import Path
 
 from django.urls import reverse_lazy
 from django.utils.text import format_lazy
 from django.utils.translation import gettext_lazy as _
-from datetime import timedelta
 
 from settings import conf
 
