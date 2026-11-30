@@ -1,0 +1,3 @@
+-r base.txt
+faker==37.8.0
+ruff==0.12.0

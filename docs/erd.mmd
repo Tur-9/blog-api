@@ -1,0 +1,46 @@
+erDiagram
+    USER ||--o{ POST : "author"
+    USER ||--o{ COMMENT : "author"
+    CATEGORY |o--o{ POST : "category (nullable)"
+    POST ||--o{ COMMENT : "post"
+    POST }o--o{ TAG : "tags"
+
+    USER {
+        bigint id PK
+        string email UK
+        string password
+        string first_name
+        string last_name
+        bool is_active
+        bool is_staff
+        bool is_superuser
+        datetime last_login
+    }
+    CATEGORY {
+        bigint id PK
+        string name UK
+        string slug UK
+    }
+    TAG {
+        bigint id PK
+        string name UK
+        string slug UK
+    }
+    POST {
+        bigint id PK
+        bigint author_id FK
+        string title
+        string slug UK
+        text body
+        bigint category_id FK
+        string status
+        datetime created_at
+        datetime updated_at
+    }
+    COMMENT {
+        bigint id PK
+        bigint post_id FK
+        bigint author_id FK
+        text body
+        datetime created_at
+    }
