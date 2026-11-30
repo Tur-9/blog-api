@@ -12,11 +12,11 @@ venv/
 
 # Secrets (never commit)
 .env
-.env.example
+!.env.example
 
 # Logs: keep the folder, ignore its content
 logs/*
-logs/.gitkeep
+!logs/.gitkeep
 
 # Django
 db.sqlite3

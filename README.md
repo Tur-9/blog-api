@@ -5,6 +5,7 @@ Blog REST API built with Django.
 - Homework 1: project structure, settings and models.
 - Homework 2: `seed` command and an admin panel built with Django Unfold.
 - Homework 3: Django ORM — realistic seed dates, the `queries` command and 50 ORM queries.
+- Homework 4: REST API with JWT, Redis cache and Celery emails.
 
 ## ERD
 
@@ -204,4 +205,69 @@ git checkout -b hw3    # hw1, hw2, hw3 ... one branch per homework
 # ... work, commit ...
 git checkout main
 git merge hw3          # do not delete hw3
+```
+
+## API
+
+All URLs start with `/api/auths/v1/` or `/api/blog/v1/` and have no `/` at the end.
+
+| Method   | URL                                  | Who                 | What it does                                   |
+|----------|--------------------------------------|---------------------|------------------------------------------------|
+| `POST`   | `/api/auths/v1/users/register`       | everyone            | Creates a user                                 |
+| `POST`   | `/api/auths/v1/users/login`          | everyone            | Email + password → tokens in the headers       |
+| `POST`   | `/api/auths/v1/token/refresh`        | everyone            | Refresh token → new access token in the header |
+| `GET`    | `/api/auths/v1/users/me`             | logged in           | Your profile                                   |
+| `PATCH`  | `/api/auths/v1/users/me`             | logged in           | Changes `first_name` and `last_name`           |
+| `GET`    | `/api/blog/v1/categories`            | everyone            | All categories, A → Z (cached in Redis)        |
+| `GET`    | `/api/blog/v1/tags`                  | everyone            | All tags, A → Z (cached in Redis)              |
+| `GET`    | `/api/blog/v1/posts`                 | everyone            | Published posts, 10 per page, `?category=<slug>` |
+| `POST`   | `/api/blog/v1/posts`                 | logged in           | Creates a post                                 |
+| `GET`    | `/api/blog/v1/posts/<id>`            | everyone            | One post (a draft: only for its author)        |
+| `PATCH`  | `/api/blog/v1/posts/<id>`            | the author          | Changes the post                               |
+| `DELETE` | `/api/blog/v1/posts/<id>`            | the author or staff | Deletes the post                               |
+| `GET`    | `/api/blog/v1/posts/<id>/comments`   | everyone            | Comments of a published post                   |
+| `POST`   | `/api/blog/v1/posts/<id>/comments`   | logged in           | Adds a comment, emails the post author         |
+
+### How to get a token
+
+1. `POST /api/auths/v1/users/login` with `{"email": "...", "password": "..."}`.
+   Seed users have the password `SEED_PASSWORD` from `apps/blog/management/commands/seed.py`.
+2. The tokens are in the response **headers**: `X-Access-Token` (15 minutes) and `X-Refresh-Token` (1 day).
+3. Send the access token in every request: `Authorization: Bearer <access token>`.
+4. When it expires (`401`), send `{"refresh": "<refresh token>"}` to `POST /api/auths/v1/token/refresh`
+   and take the new access token from the `X-Access-Token` header.
+
+The Postman collection is in [`docs/blog-api.postman_collection.json`](docs/blog-api.postman_collection.json).
+
+## Redis and Celery
+
+Redis is the cache (categories and tags, 10 minutes) and the Celery broker.
+Set `BLOG_REDIS_URL=redis://localhost:6379/0` in `settings/.env`.
+
+Redis runs in Docker:
+
+```bash
+docker run -d --name blog-redis -p 6379:6379 redis:7   # once: creates and starts the container
+docker start blog-redis                                # later (after a reboot)
+docker exec -it blog-redis redis-cli ping              # -> PONG
+```
+
+Check the cache: `docker exec -it blog-redis redis-cli KEYS "*"` shows `:1:categories` and `:1:tags`,
+`docker exec -it blog-redis redis-cli TTL ":1:categories"` shows the seconds left.
+
+Start the Celery worker in a second terminal (with the virtual environment active):
+
+```bash
+celery -A settings worker --loglevel=info --pool=solo   # --pool=solo is needed on Windows
+```
+
+Emails are printed to the worker terminal (console email backend), nothing is sent.
+
+Full start on an empty database (Redis running):
+
+```bash
+python manage.py migrate
+python manage.py seed
+python manage.py runserver
+celery -A settings worker --loglevel=info --pool=solo   # second terminal
 ```

@@ -1,9 +1,10 @@
 """Root URL configuration."""
+
 from django.contrib import admin
 from django.urls import include, path
 
 ADMIN_URL = "admin/"
-AUTHS_URL = "api/auth/"
+AUTHS_URL = "api/auths/"
 BLOG_URL = "api/blog/"
 
 urlpatterns = [
