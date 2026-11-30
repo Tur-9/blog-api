@@ -11,6 +11,9 @@ DATABASES = {
     },
 }
 
+# Emails are only printed to the terminal (the Celery worker terminal), never sent.
+EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+
 # Set BLOG_SQL_LOGGING=true in settings/.env to see every SQL query (only works with DEBUG=True).
 if conf.SQL_LOGGING:
     LOGGING["loggers"] = {

@@ -21,6 +21,7 @@ DEFAULT_ALLOWED_HOSTS = "localhost,127.0.0.1"
 DEFAULT_DB_HOST = "localhost"
 DEFAULT_DB_PORT = 5432
 DEFAULT_GITHUB_REPO_URL = "https://github.com"
+DEFAULT_REDIS_URL = "redis://localhost:6379/0"
 
 # Real environment variables take priority over the .env file.
 config = Config(RepositoryEnv(str(ENV_FILE)) if ENV_FILE.is_file() else RepositoryEmpty())
@@ -34,6 +35,10 @@ GITHUB_REPO_URL: str = config("BLOG_GITHUB_REPO_URL", default=DEFAULT_GITHUB_REP
 
 # Print every SQL query to the console (local only, handy for finding N+1)
 SQL_LOGGING: bool = config("BLOG_SQL_LOGGING", default=False, cast=bool)
+
+# Redis: the cache and the Celery broker
+REDIS_URL: str = config("BLOG_REDIS_URL", default=DEFAULT_REDIS_URL)
+
 
 # PostgreSQL (used by settings.env.prod)
 DB_NAME: str = config("BLOG_DB_NAME", default="")
